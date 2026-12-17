@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chile 2027</title>
+<style>
+body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#F3F6F9;color:#1F2937;margin:0;padding:12px 12px 60px;font-size:15px}
+.c{max-width:680px;margin:auto}
+header{background:#1B4965;color:#fff;padding:16px;border-radius:14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+header h1{margin:0;font-size:20px}header small{opacity:.85}
+#st{background:#2e9e4f;padding:6px 12px;border-radius:99px;font-weight:600;font-size:13px;white-space:nowrap}
+#st.off{background:#c0392b}
+.note{background:#FFF3CD;border:1px solid #d98e2b;border-radius:12px;padding:10px 14px;margin-bottom:12px;line-height:1.4}
+.card{background:#fff;border:1px solid #e3e7ec;border-radius:12px;padding:12px;margin-bottom:10px}
+.bar{height:12px;background:#e3e7ec;border-radius:9px;overflow:hidden;margin-top:8px}
+#fill{height:100%;background:#43a047;width:0;transition:width .3s}
+.tabs{display:flex;gap:8px;margin:12px 0}
+.tabs button{flex:1;padding:12px;border:1px solid #e3e7ec;background:#fff;border-radius:12px;font-weight:600;color:#555;font-size:15px}
+.tabs button.on{background:#1B4965;color:#fff}
+.item{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid #e3e7ec;border-radius:12px;padding:12px;margin-bottom:10px}
+.item.done{background:#f1faf3;border-color:#bfe3c8}
+.item.done b{text-decoration:line-through;color:#2e7d32}
+.box{width:30px;height:30px;border-radius:8px;border:2px solid #9aa5b1;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px}
+.done .box{background:#43a047;border-color:#43a047}
+.item small{display:block;color:#6b7280;margin-top:3px}
+.sec{display:none}.sec.on{display:block}
+.dia{font-weight:700;color:#1B4965;font-size:16px}
+.alt{display:inline-block;background:#e8f1f7;color:#1B4965;border-radius:99px;padding:2px 10px;font-size:12px;margin-left:6px}
+.p{margin-top:8px;line-height:1.4}.p span{display:inline-block;min-width:58px;font-weight:700;color:#6b7280;font-size:13px}
+.tip{margin-top:8px;background:#fff8e1;border-radius:8px;padding:8px;font-size:13px}
+</style></head><body><div class="c">
+<header><div><h1>Chile 2027 — Gui &amp; Milena</h1><small>Santiago + Atacama • 27/03 a 04/04</small></div><div id="st" class="off">Offline</div></header>
+<div class="note"><b>Lembretes:</b><br>• Kimal: pagar em <b>USD</b> + passaporte e papel da imigração (PDI) para isenção de 19% de IVA.<br>• LATAM Light: só 1 item pessoal (10 kg) + 1 mala de cabine (12 kg). Sem despachada.</div>
+<div class="card"><b id="cnt"></b> <span id="pct" style="float:right;font-weight:700;color:#2e7d32"></span><div class="bar"><div id="fill"></div></div></div>
+<div class="tabs"><button class="on" data-t="ck">Checklist</button><button data-t="ro">Roteiro</button><button data-t="re">Reservas</button></div>
+<div id="ck" class="sec on"></div>
+<div id="ro" class="sec"></div>
+<div id="re" class="sec"></div>
+</div>
+<script>
+var DB="https://guimi-c5dff-default-rtdb.firebaseio.com/checklist";
+var items=[
+["c1","Voos SP ↔ Santiago (LATAM) — R$ 2.886,78","DRSLUF • 27/03 LA 715 07:10–11:15 • 04/04 LA 8155 13:15–18:15",1],
+["c2","Voos Santiago ↔ Calama (LATAM) — R$ 1.109,43","GWBHWB • 30/03 LA 148 06:45–08:54 • 03/04 LA 157 11:30–13:33",1],
+["c3","Santiago 27–30/03 — Encanto Boutique — R$ 721,85","Confirmação HMPJQXPPQW",1],
+["c4","Atacama 30/03–03/04 — Hotel Kimal — US$ 680","Confirmação 6558.887.262 • PIN 0872",1],
+["c5","Santiago 03–04/04 — Holiday Providencia — R$ 363,46","Confirmação HMF2JSX4FS",1],
+["c6","Transfer Calama ↔ San Pedro","Chegada 08:54 em 30/03 • saída ~07:30 em 03/04 para voo 11:30",0],
+["c7","Passeios em San Pedro (Arco-Íris, Piedras Rojas, astronômico)","Reservar com agência. Piedras Rojas: entrada online CLP 13.000",0],
+["c8","Bike + entrada da Garganta do Diabo","31/03",0],
+["c9","Cajón del Maipo (28/03, domingo de Páscoa)","Agência ou alternativa. Reservar com antecedência",0],
+["c10","Seguro viagem","Contratar antes de 27/03",0],
+["c11","Documentos, USD, pesos chilenos e eSIM","Passaporte, USD para o Kimal, pesos e eSIM",0]];
+var st={};items.forEach(function(i){st[i[0]]=!!i[3]});
+function render(){var h="",n=0;items.forEach(function(i){var d=st[i[0]];if(d)n++;
+h+='<div class="item'+(d?' done':'')+'" data-id="'+i[0]+'"><div class="box">'+(d?'✓':'')+'</div><div><b>'+i[1]+'</b><small>'+i[2]+'</small></div></div>'});
+document.getElementById("ck").innerHTML=h;
+document.getElementById("cnt").textContent=n+" de "+items.length+" concluídos";
+var p=Math.round(n/items.length*100);document.getElementById("pct").textContent=p+"%";document.getElementById("fill").style.width=p+"%"}
+function online(o){var e=document.getElementById("st");e.textContent=o?"Sincronizado":"Offline";e.className=o?"":"off"}
+function pull(){fetch(DB+".json").then(function(r){return r.json()}).then(function(d){if(d)for(var k in d)if(k in st)st[k]=!!d[k];render();online(true)}).catch(function(){online(false)})}
+document.getElementById("ck").addEventListener("click",function(e){var el=e.target.closest(".item");if(!el)return;var id=el.dataset.id;st[id]=!st[id];render();
+fetch(DB+"/"+id+".json",{method:"PUT",body:JSON.stringify(st[id])}).then(function(){online(true)}).catch(function(){online(false)})});
+var ro=[
+["27/03 (Sáb) • Chegada em Santiago","Feriado (Sábado Santo)","Voo LA 715 07:10–11:15. Transfer ao Encanto Boutique; se o quarto não estiver pronto, deixe as malas.","Almoço leve. Caminhada tranquila por Lastarria e Cerro Santa Lucía para ajustar o fuso.","Jantar cedo e descanso.","Feriado: confirme o que abre antes de sair."],
+["28/03 (Dom) • Cajón del Maipo","Domingo de Páscoa, fim de semana prolongado","Saída cedo com agência ou carro para o Cajón del Maipo.","Trilha leve, mirantes e almoço no vale. Retorno no fim da tarde.","Jantar perto do hotel.","Reservar a agência com antecedência por causa do feriado. Se não achar vaga, troque por Valparaíso/Viña ou vinícola."],
+["29/03 (Seg) • Santiago","","Cerro San Cristóbal (funicular ou teleférico) e Bellavista.","Centro histórico: Plaza de Armas, La Moneda e Mercado Central.","Arrumar as malas só de cabine (12 kg). Dormir cedo.","Voo às 06:45: acorde por volta das 03:30 e saia do hotel às 04:00."],
+["30/03 (Ter) • Chegada ao Atacama","Altitude ~2.400 m","Voo LA 148 06:45–08:54 em Calama e transfer até San Pedro (~1h40). Deixe as malas no Kimal.","Almoço leve, hidratação e descanso. Escolha UM: Valle de la Luna no pôr do sol (~15h–19h30) ou Cejar + Laguna Piedra + Ojos del Salar + Tebinquiche (~14h–18h30).","Tour astronômico (~20h30–23h). Lua minguante só nasce perto da meia-noite: céu bem escuro.","Na Cejar não se nada. O banho é só na Laguna Piedra, sem protetor solar. Evite fazer dois passeios de tarde no primeiro dia."],
+["31/03 (Qua) • Garganta do Diabo","~2.500 m","Bike até a Garganta do Diabo (~08h–12h, 3 a 4 h). Leve água, boné e protetor.","Piscina e descanso. O vento aumenta à tarde.","Jantar tranquilo em San Pedro.",""],
+["01/04 (Qui) • Vale do Arco-Íris","~3.200–3.500 m","Vale do Arco-Íris e Yerbas Buenas (~07h–13h).","Tarde livre para descansar.","Dormir cedo: amanhã o passeio sai por volta das 06h30.",""],
+["02/04 (Sex) • Piedras Rojas","~4.200 m","Saída cedo (~06h30). Lagunas Miscanti e Miñiques e Piedras Rojas.","Laguna Chaxa e almoço. Retorno por volta das 17h30.","Último jantar em San Pedro.","Entrada de Piedras Rojas CLP 13.000 para estrangeiros, paga online, com check-in em Socaire. Leve agasalho."],
+["03/04 (Sáb) • Volta a Santiago","","Check-out no Kimal e transfer a Calama (saída ~07:30). Voo LA 157 11:30–13:33.","Check-in no Holiday Providencia. Almoço e passeio leve.","Noite livre, jantar de despedida.","Lembrar: pagar o Kimal em USD com passaporte e papel da PDI."],
+["04/04 (Dom) • Volta ao Brasil","","Voo LA 8155 13:15–18:15, direto. Chegar ao aeroporto por volta das 10h15.","","","Último câmbio e souvenirs antes do aeroporto."]];
+document.getElementById("ro").innerHTML=ro.map(function(r){
+var h='<div class="card"><span class="dia">'+r[0]+'</span>'+(r[1]?'<span class="alt">'+r[1]+'</span>':'');
+if(r[2])h+='<div class="p"><span>Manhã</span>'+r[2]+'</div>';
+if(r[3])h+='<div class="p"><span>Tarde</span>'+r[3]+'</div>';
+if(r[4])h+='<div class="p"><span>Noite</span>'+r[4]+'</div>';
+if(r[5])h+='<div class="tip">'+r[5]+'</div>';
+return h+'</div>'}).join("");
+var re=[["Voos GRU–SCL–GRU","DRSLUF • R$ 2.886,78"],["Voos SCL–CJC–SCL","GWBHWB • R$ 1.109,43"],["Encanto Boutique (27–30/03)","HMPJQXPPQW • R$ 721,85"],["Hotel Kimal (30/03–03/04)","6558.887.262 • PIN 0872 • US$ 680"],["Holiday Providencia (03–04/04)","HMF2JSX4FS • R$ 363,46"]];
+document.getElementById("re").innerHTML=re.map(function(r){return '<div class="card"><b>'+r[0]+'</b><br><small>'+r[1]+'</small></div>'}).join("");
+document.querySelector(".tabs").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+document.querySelectorAll(".tabs button").forEach(function(x){x.classList.remove("on")});b.classList.add("on");
+document.querySelectorAll(".sec").forEach(function(x){x.classList.remove("on")});document.getElementById(b.dataset.t).classList.add("on")});
+render();pull();setInterval(pull,8000);
+</script></body></html>
